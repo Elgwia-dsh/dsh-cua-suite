@@ -1,0 +1,11 @@
+{
+  "name": "dsh-cua-suite",
+  "description": "Windows 本地 CUA 增强套件：cua_flow 确定性批量 UI 执行、本地 OCR 通道、系统提示精简与输出预算、实验性双工窗口监听。",
+  "version": "1.0.0",
+  "entry": {
+    "name": "dsh-cua-suite",
+    "inject": [
+      "tools"
+    ]
+  }
+}

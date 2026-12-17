@@ -1,0 +1,5 @@
+# 全部按 LF 入库：源码本来就用 LF，避免 Windows 的 CRLF 转换让包内文件与源码不一致
+* text=auto eol=lf
+*.zip binary
+*.tgz binary
+*.png binary
