@@ -168,7 +168,7 @@ const parameters = {
 const DESCRIPTION = [
   'Windows 本地 UI 批量执行（UI Automation），通过本机自动电脑操作工作。',
   '只操作用户已明确授权的窗口；仅用于标签和值都已知的确定性步骤。',
-  '· observe：看界面；自动按该窗口历史实际规模调整 AX 读取上限并在截断时扩读；用 query/interactiveOnly 过滤、maxChars 限长；传回上一帧 frame 可拿到 unchanged 而不重复回树，加 diff:true 只回相对该帧的变化（+ / ~ / -）。',
+  '· observe：看界面；自动按该窗口历史实际规模调整 AX 读取上限并在截断时扩读；用 query/interactiveOnly 过滤、maxChars 限长；传回上一帧 frame 可拿到 unchanged 而不重复回树，加 diff:true 只回相对该帧的变化（+ / ~ / -）。找控件优先 query+interactiveOnly；返回的 id 对同窗口 cua_run_code 的 win 可直接用，不必再用原始 getAccessibilityTree 重读。',
   '· apply：fields=[标签,新值]、checks=[{name,state?}] 勾选、choices=[{name,value}] 下拉/列表选择、path=[按钮名...]、submit=最终按钮、keys=[按键...]（如 Ctrl+S/Enter/Esc，在提交后发送）、until=成功后才出现的短回执、waitFor=控件状态（出现/消失/可用/不可用，也可与 until 同作完成条件）；一次调用内完成定位→写入/勾选/选择/点击/按键→逐项回读→汇总，默认只回摘要不回整棵树。控件名支持精确或归一化匹配（加速键/省略号/全半角/空白），归一化后仍须唯一；动作使窗口关闭时返回 windowClosed。',
   '· wait：本地轮询等待界面变化（frame）、until 回执或 waitFor 控件状态；本地缓存能力/应用/窗口句柄（失效自动重连）。',
   '· ocr：对当前窗口截图后跑本地 OCR（常驻进程，不把图片送进上下文），返回文本行与中心坐标 {t,x,y}；query 可过滤，maxLines 限行。适合微信 4.x 这类 UIA 树为空的自绘窗口。',

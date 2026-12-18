@@ -33,6 +33,11 @@ assert.match(compact, /达到目标即停/);
 assert.match(compact, /confirm-required/);
 assert.match(compact, /confirmation\.summary/);
 assert.match(compact, /不确认不执行/);
+assert.match(compact, /先立即回读/);
+assert.match(compact, /cua_flow observe\(\{query,interactiveOnly:true,maxChars\}\)/);
+assert.match(compact, /同一窗口的 `win` 可直接用/);
+assert.match(compact, /整页文案的 `Document` 是单行巨串/);
+assert.match(compact, /绝不可原样 `inspect`/);
 
 let listener = null;
 const fakeCtx = {

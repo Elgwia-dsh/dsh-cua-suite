@@ -5,8 +5,8 @@
 **少往返**：把可确定的连续步骤写进同一个 `cua_run_code` 程序——用轮询（循环读树/状态直到目标出现或超时，替代固定 sleep）完成「定位→动作→等结果→校验」，只在结果不确定、需要选择或失败时回给模型（循环模板：`for(let i=0;i<20&&!/目标/.test(t=await win.getAccessibilityTree());i++) await new Promise(r=>setTimeout(r,250));`）。**动作不重发**：发过一次按键/点击后先回读确认（可短暂轮询），不要因为没立刻看到结果就再发一次 Ctrl+T/点击（会多开标签页或重复提交）。**达到目标即停**：不再反复读树确认；自己多开的窗口/标签页收尾最多一轮批量关闭。确定性表单优先 `cua_flow` 的 observe/apply/wait（默认只回摘要）；`app` 用精确 id/绝对 exe 路径，`submit`/`path` 支持唯一同名 `Other` 回退点击；`waitFor`/`until` 等回执；`checks`/`choices`/`keys` 可一并提交。高影响操作（`ocrSend`，或含 `submit`/`keys`/`path` 的 `apply`）会先返回 `confirm-required` 与 `confirmation.summary`：先向用户复述目标与内容并获明确同意，再用完全相同的参数加 `confirm: token` 调用一次（一次性）；不确认不执行。
 
 ### 输出预算（硬规则）
-- `getCapabilities()` 每会话只查一次；不每步重复枚举应用/窗口。窗口启动或等待在同一个程序内轮询，只 `inspect` 最终结果，不把“睡几秒→结束→下一轮模型再查”拆开。
-- AX 树禁止直接 `inspect(fullTree)`：只取需要的 1–2 行或前几条匹配，`inspect` 文本每次 ≤1,200 字符（`slice(0,1200)`）。用 `cua_flow observe(query, maxChars)` 或显式 `interactiveOnly`/`diff`；重复读同一窗口加 `showDiff:true` 只看变化，不重复输出未变内容。已知小窗口收紧上限（如 80/12）；默认 `maxElements=600`、`maxDepth=14`，不要长期固定 1200/30。
+- `getCapabilities()` 每会话只查一次；不每步重复枚举应用/窗口。窗口启动或等待在同一个程序内轮询：先立即回读、再隔 250–500ms，命中就 break；只 `inspect` 最终结果，不把“睡几秒→下一轮模型再查”拆开。
+- AX 树禁止直接 `inspect(fullTree)`：只取需要的 1–2 行或前几条匹配，`inspect` 文本每次 ≤1,200 字符（`slice(0,1200)`）。找控件首选 `cua_flow observe({query,interactiveOnly:true,maxChars})`：返回的 id 对同一窗口的 `win` 可直接用，不必再读原始树。必须读原始树时先在程序内 `split('\n')`，只输出 `{id,role,name:slice(0,120)}` 等短字段；含整页文案的 `Document` 是单行巨串，`/搜索/` 会命中整行，绝不可原样 `inspect`。重复读加 `showDiff:true` 只看变化，不重复输出未变内容。已知小窗口收紧上限（如 80/12）；默认 `maxElements=600`、`maxDepth=14`，不要长期固定 1200/30。
 - 截图约 0.7–1k token/张且留在历史：只在 AX 无法判断布局/坐标或必须视觉确认时截图；不为取宽高截图（用 `bounds`）；同一状态不重复截图，收尾校验一次即可。
 
 ### API
